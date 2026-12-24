@@ -75,6 +75,34 @@ def test_i2c_data():
     smbus.write_byte.assert_has_calls(calls)
 
 
+def test_custom_wiring():
+    """
+    The wiring example from the :py:class:`pcf8574` documentation.
+    """
+    serial = pcf8574(bus=smbus, address=0x27, PINS=[0, 1, 2, 3], RS=4, E=5,
+        COMMAND='low', BACKLIGHT=7)
+    serial.command(0x03)
+    serial.data([0x0A])
+
+    assert smbus.write_byte.call_args_list == [
+        # backlight on P7, RS low, data on P0-P3, enable on P5
+        call(0x27, 0x83), call(0x27, 0xA3), call(0x27, 0x83),
+        # RS (P4) high for data
+        call(0x27, 0x9A), call(0x27, 0xBA), call(0x27, 0x9A)
+    ]
+
+
+def test_command_high():
+    serial = pcf8574(bus=smbus, address=0x27, COMMAND='high')
+    serial.command(0x03)
+    serial.data([0x03])
+
+    assert smbus.write_byte.call_args_list == [
+        call(0x27, 0x39), call(0x27, 0x3D), call(0x27, 0x39),
+        call(0x27, 0x38), call(0x27, 0x3C), call(0x27, 0x38)
+    ]
+
+
 def test_cleanup():
     serial = pcf8574(bus=smbus, address=0x9F)
     serial._managed = True
