@@ -276,7 +276,7 @@ class terminal(object):
 
             # print wrapped text
             index = 0
-            for line in clean_lines:
+            for line in clean_lines or ['']:
                 line_length = len(line)
                 y = 0
                 while y < line_length:
@@ -286,6 +286,10 @@ class terminal(object):
                     method(*args)
                     index += 1
                 self.newline()
+
+            # process directives following the last character, e.g. a reset
+            for method, args in directives[index:]:
+                method(*args)
         else:
             self.puts(text)
             self.newline()

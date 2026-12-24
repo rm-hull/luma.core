@@ -7,6 +7,7 @@
 Tests for the :py:class:`luma.core.virtual.terminal` class.
 """
 
+import pytest
 from PIL import Image
 
 from luma.core.device import dummy
@@ -131,6 +132,27 @@ def test_ansi_colors_scroll():
         "\033[43;30mYellow\033[0m \033[44;37mBlue abcdefg hijklmn",
         "\033[41;30mRed\033[0m \033[42;37mGreen"
     ])
+
+
+@pytest.mark.parametrize("lines", [
+    # color codes after the last character
+    ["\033[31mred\033[0m", "white"],
+    # empty lines
+    ["first", "", "third"]
+])
+def test_word_wrap_short_lines(lines):
+    """
+    Lines that fit on the display look the same with and without word wrap.
+    """
+    images = []
+    for word_wrap in (False, True):
+        device = dummy()
+        term = terminal(device, font=test_font, word_wrap=word_wrap, animate=False)
+        for line in lines:
+            term.println(line)
+        images.append(device.image)
+
+    assert_identical_image(images[0], images[1], 'word wrapped')
 
 
 def test_accented_charset():
