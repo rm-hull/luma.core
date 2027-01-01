@@ -633,22 +633,28 @@ class pcf8574(i2c):
     _CMD = 'low'
 
     def __init__(self, pulse_time=PULSE_TIME, backlight_enabled=True, *args, **kwargs):
+        # Take out the wiring arguments, i2c only accepts bus, port and address
+        self._PINS = kwargs.pop('PINS', list((4, 5, 6, 7)))
+        rs = kwargs.pop("RS", self._RS)
+        enable = kwargs.pop("E", self._ENABLE)
+        backlight = kwargs.pop("BACKLIGHT", self._BACKLIGHT)
+        command = kwargs.pop("COMMAND", self._CMD)
+
         super(pcf8574, self).__init__(*args, **kwargs)
 
         self._pulse_time = pulse_time
         self._bitmode = 4  # PCF8574 can only be used to transfer 4 bits at a time
 
-        self._PINS = kwargs.get('PINS', list((4, 5, 6, 7)))
         self._datalines = len(self._PINS)
         assert self._datalines == 4, f'You\'ve provided {len(self._PINS)} data pins but the PCF8574 only supports four'
 
-        self._rs = self._mask(kwargs.get("RS", self._RS))
-        self._cmd = 0xFF if kwargs.get("COMMAND", self._CMD).lower() == 'high' else 0x00
+        self._rs = self._mask(rs)
+        self._cmd = 0xFF if command.lower() == 'high' else 0x00
         self._data = 0x00 if self._cmd else 0xFF
         self._cmd_mode = self._rs & self._cmd
         self._data_mode = self._rs & self._data
-        self._enable = self._mask(kwargs.get("ENABLE", self._ENABLE))
-        self._backlight_enabled = self._mask(kwargs.get("BACKLIGHT", self._BACKLIGHT)) if backlight_enabled else 0x00
+        self._enable = self._mask(enable)
+        self._backlight_enabled = self._mask(backlight) if backlight_enabled else 0x00
 
     def command(self, *cmd):
         """

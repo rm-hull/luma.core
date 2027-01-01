@@ -6,6 +6,7 @@ ChangeLog
 +============+=====================================================================+============+
 | **2.7.0**  | * Replace deprecated Pillow getdata() with get_flattened_data()     | TBA        |
 |            | * Fix I2C LCD construction in the command-line factory              |            |
+|            | * Fix pcf8574 PINS, RS, E, COMMAND and BACKLIGHT arguments          |            |
 |            | * Fix trailing color codes and empty lines in word wrapped terminal |            |
 |            | * Drop support for Python 3.9                                       |            |
 |            | * Pillow 12.1.0 or newer is required now                            |            |
